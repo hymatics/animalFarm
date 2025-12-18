@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>돼지농장 관리 시스템</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: #f5f7fa;
+}
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 네비게이션 */
+.navbar {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 1rem 0;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.nav-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.5rem;
+  font-weight: bold;
+}
+
+.logo-icon {
+  font-size: 2rem;
+}
+
+.logo-text {
+  font-size: 1.2rem;
+}
+
+.nav-menu {
+  display: flex;
+  list-style: none;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  color: white;
+  text-decoration: none;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  font-weight: 500;
+}
+
+.nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.nav-link.active {
+  background-color: rgba(255, 255, 255, 0.3);
+  font-weight: 600;
+}
+
+.main-content {
+  flex: 1;
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+/* 페이지 */
+.page {
+  display: none;
+}
+
+.page.active {
+  display: block;
+}
+
+.page-title {
+  font-size: 2rem;
+  font-weight: bold;
+  margin-bottom: 2rem;
+  color: #333;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+}
+
+.header-buttons {
+  display: flex;
+  gap: 1rem;
+}
+
+/* 버튼 */
+.btn-primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.btn-danger {
+  background: #f44336;
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.btn-danger:hover {
+  background: #d32f2f;
+}
+
+.btn-graph {
+  background: #2196f3;
+  color: white;
+  border: none;
+  padding: 0.25rem 0.75rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  white-space: nowrap;
+}
+
+.btn-graph:hover {
+  background: #1976d2;
+}
+
+.btn-close {
+  background: #f44336;
+  color: white;
+  border: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.btn-close:hover {
+  background: #d32f2f;
+}
+
+/* 통계 카드 */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.stat-card {
+  background: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.stat-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.stat-icon {
+  font-size: 1.5rem;
+}
+
+.stat-header h3 {
+  font-size: 0.9rem;
+  color: #666;
+  font-weight: 500;
+}
+
+.stat-value {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.stat-value .value {
+  font-size: 2rem;
+  font-weight: bold;
+  color: #333;
+}
+
+.stat-value .unit {
+  font-size: 1rem;
+  color: #999;
+}
+
+/* 차트 */
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+.chart-card {
+  background: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.chart-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  color: #333;
+}
+
+.chart-card canvas {
+  max-height: 300px;
+}
+
+/* 폼 */
+.add-form-card {
+  background: white;
+  border-radius: 12px;
+  padding: 2rem;
+  margin-bottom: 2rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.add-form-card h2 {
+  margin-bottom: 1.5rem;
+  color: #333;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-group.full-width {
+  grid-column: 1 / -1;
+}
+
+.form-group label {
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+  color: #555;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  padding: 0.75rem;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 1rem;
+  transition: border-color 0.2s ease;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+.form-actions {
+  margin-top: 1.5rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* 탭 */
+.tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 2px solid #eee;
+}
+
+.tab {
+  padding: 1rem 2rem;
+  border: none;
+  background: transparent;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #666;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s ease;
+  margin-bottom: -2px;
+}
+
+.tab:hover {
+  color: #667eea;
+}
+
+.tab.active {
+  color: #667eea;
+  border-bottom-color: #667eea;
+}
+
+.filter-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.filter-tab {
+  padding: 0.75rem 1.5rem;
+  border: 2px solid #ddd;
+  background: white;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.filter-tab:hover {
+  border-color: #667eea;
+  color: #667eea;
+}
+
+.filter-tab.active {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-color: transparent;
+}
+
+/* 테이블 */
+.table-container {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+table thead {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+table th {
+  padding: 1rem 0.75rem;
+  text-align: left;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+table td {
+  padding: 0.75rem;
+  border-bottom: 1px solid #eee;
+}
+
+table tbody tr:hover {
+  background-color: #f5f7fa;
+}
+
+/* 배지 */
+.status-badge,
+.compliance-badge,
+.type-badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  color: white;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.status-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+/* 사료 통계 */
+.feed-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.feed-stat-card {
+  background: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  text-align: center;
+  border-top: 4px solid #30cfd0;
+}
+
+.feed-stat-card .stat-label {
+  font-size: 0.9rem;
+  color: #666;
+  margin-bottom: 0.5rem;
+}
+
+.feed-stat-card .stat-value {
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: #333;
+}
+
+/* 그래프 컨테이너 */
+#monitoring-graph-container {
+  position: relative;
+  width: 100%;
+  margin-top: 2rem;
+  margin-bottom: 2rem;
+  height: auto;
+}
+
+.graph-container {
+  background: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  position: relative;
+  overflow: visible;
+  height: 500px;
+  display: flex;
+  flex-direction: column;
+}
+
+#monitoring-graph {
+  flex: 1;
+  max-height: 400px;
+  height: 400px;
+  width: 100% !important;
+  display: block !important;
+}
+
+.graph-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.graph-header h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #333;
+  margin: 0;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 3rem;
+  color: #999;
+  font-size: 1.1rem;
+}
+
+/* 반응형 */
+@media (max-width: 768px) {
+  .nav-container {
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .nav-menu {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .nav-link {
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+  }
+
+  .main-content {
+    padding: 1rem;
+  }
+
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .tabs {
+    flex-direction: column;
+  }
+
+  .tab {
+    padding: 0.75rem 1rem;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .table-container {
+    overflow-x: auto;
+  }
+}
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- 네비게이션 -->
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-logo">
+                    <span class="logo-icon">🐷</span>
+                    <span class="logo-text">돼지농장 관리</span>
+                </div>
+                <ul class="nav-menu">
+                    <li><a href="#dashboard" class="nav-link active" data-page="dashboard">📊 대시보드</a></li>
+                    <li><a href="#pollution" class="nav-link" data-page="pollution">🌍 오염환경관리</a></li>
+                    <li><a href="#herd" class="nav-link" data-page="herd">🐷 개체 관리</a></li>
+                    <li><a href="#breeding" class="nav-link" data-page="breeding">👶 번식 기록</a></li>
+                    <li><a href="#health" class="nav-link" data-page="health">💊 건강 관리</a></li>
+                    <li><a href="#feed" class="nav-link" data-page="feed">🌾 사료 관리</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- 메인 컨텐츠 -->
+        <main class="main-content">
+            <!-- 대시보드 -->
+            <div id="dashboard" class="page active">
+                <h1 class="page-title">대시보드</h1>
+                <div class="stats-grid">
+                    <div class="stat-card" style="border-top: 4px solid #667eea">
+                        <div class="stat-header">
+                            <span class="stat-icon">🐷</span>
+                            <h3>전체 개체수</h3>
+                        </div>
+                        <div class="stat-value">
+                            <span class="value">1,247</span>
+                            <span class="unit">두</span>
+                        </div>
+                    </div>
+                    <div class="stat-card" style="border-top: 4px solid #f093fb">
+                        <div class="stat-header">
+                            <span class="stat-icon">🐽</span>
+                            <h3>모돈</h3>
+                        </div>
+                        <div class="stat-value">
+                            <span class="value">89</span>
+                            <span class="unit">두</span>
+                        </div>
+                    </div>
+                    <div class="stat-card" style="border-top: 4px solid #4facfe">
+                        <div class="stat-header">
+                            <span class="stat-icon">🐗</span>
+                            <h3>종돈</h3>
+                        </div>
+                        <div class="stat-value">
+                            <span class="value">12</span>
+                            <span class="unit">두</span>
+                        </div>
+                    </div>
+                    <div class="stat-card" style="border-top: 4px solid #43e97b">
+                        <div class="stat-header">
+                            <span class="stat-icon">🐖</span>
+                            <h3>새끼돼지</h3>
+                        </div>
+                        <div class="stat-value">
+                            <span class="value">856</span>
+                            <span class="unit">두</span>
+                        </div>
+                    </div>
+                    <div class="stat-card" style="border-top: 4px solid #fa709a">
+                        <div class="stat-header">
+                            <span class="stat-icon">🐷</span>
+                            <h3>성장돼지</h3>
+                        </div>
+                        <div class="stat-value">
+                            <span class="value">290</span>
+                            <span class="unit">두</span>
+                        </div>
+                    </div>
+                    <div class="stat-card" style="border-top: 4px solid #fee140">
+                        <div class="stat-header">
+                            <span class="stat-icon">⚖️</span>
+                            <h3>평균 체중</h3>
+                        </div>
+                        <div class="stat-value">
+                            <span class="value">87.5</span>
+                            <span class="unit">kg</span>
+                        </div>
+                    </div>
+                    <div class="stat-card" style="border-top: 4px solid #30cfd0">
+                        <div class="stat-header">
+                            <span class="stat-icon">🌾</span>
+                            <h3>월간 사료 소비</h3>
+                        </div>
+                        <div class="stat-value">
+                            <span class="value">12,450</span>
+                            <span class="unit">kg</span>
+                        </div>
+                    </div>
+                    <div class="stat-card" style="border-top: 4px solid #ff6b6b">
+                        <div class="stat-header">
+                            <span class="stat-icon">⚠️</span>
+                            <h3>건강 알림</h3>
+                        </div>
+                        <div class="stat-value">
+                            <span class="value">3</span>
+                            <span class="unit">건</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h2 class="chart-title">평균 체중 추이</h2>
+                        <canvas id="weightChart" style="max-height: 300px;"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h2 class="chart-title">번식 실적</h2>
+                        <canvas id="breedingChart" style="max-height: 300px;"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h2 class="chart-title">개체 분포</h2>
+                        <canvas id="distributionChart" style="max-height: 300px;"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h2 class="chart-title">주간 사료 소비량</h2>
+                        <canvas id="feedChart" style="max-height: 300px;"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 오염환경관리 -->
+            <div id="pollution" class="page">
+                <div class="page-header">
+                    <h1 class="page-title">오염환경관리</h1>
+                    <div class="header-buttons">
+                        <button class="btn-primary" onclick="togglePollutionForm()">+ 처리 기록 추가</button>
+                        <button class="btn-primary" onclick="toggleMonitoringForm()">+ 모니터링 기록</button>
+                    </div>
+                </div>
+
+                <div class="tabs">
+                    <button class="tab active" onclick="switchPollutionTab('records', event)">폐기물/오수 처리 기록</button>
+                    <button class="tab" onclick="switchPollutionTab('monitoring', event)">환경 모니터링</button>
+                </div>
+
+                <div id="pollution-records-tab">
+                    <div id="pollution-form" class="add-form-card" style="display: none;">
+                        <h2>처리 기록 등록</h2>
+                        <form onsubmit="addPollutionRecord(event)">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>일자 *</label>
+                                    <input type="date" id="pollution-date" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>처리 유형 *</label>
+                                    <select id="pollution-type" required>
+                                        <option value="폐기물 처리">폐기물 처리</option>
+                                        <option value="오수 처리">오수 처리</option>
+                                        <option value="악취 관리">악취 관리</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>카테고리 *</label>
+                                    <select id="pollution-category" required>
+                                        <option value="분뇨">분뇨</option>
+                                        <option value="폐수">폐수</option>
+                                        <option value="대기">대기</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>처리량</label>
+                                    <input type="number" step="0.1" id="pollution-quantity">
+                                </div>
+                                <div class="form-group">
+                                    <label>상태 *</label>
+                                    <select id="pollution-status" required>
+                                        <option value="완료">완료</option>
+                                        <option value="진행중">진행중</option>
+                                    </select>
+                                </div>
+                                <div class="form-group full-width">
+                                    <label>메모</label>
+                                    <textarea id="pollution-notes" rows="3"></textarea>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn-primary">등록</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="pollution-table">
+                            <thead>
+                                <tr>
+                                    <th>기록 ID</th>
+                                    <th>일자</th>
+                                    <th>처리 유형</th>
+                                    <th>카테고리</th>
+                                    <th>처리량</th>
+                                    <th>상태</th>
+                                    <th>메모</th>
+                                    <th>작업</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pollution-records-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="pollution-monitoring-tab" style="display: none;">
+                    <div id="monitoring-form" class="add-form-card" style="display: none;">
+                        <h2>환경 모니터링 기록 등록</h2>
+                        <form onsubmit="addMonitoringRecord(event)">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>일자 *</label>
+                                    <input type="date" id="monitoring-date" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>측정 항목 *</label>
+                                    <select id="monitoring-parameter" required onchange="updateMonitoringUnit()">
+                                        <option value="BOD">BOD</option>
+                                        <option value="COD">COD</option>
+                                        <option value="바이러스 수치">바이러스 수치</option>
+                                        <option value="미세먼지수치">미세먼지수치</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>측정값 *</label>
+                                    <input type="number" step="0.1" id="monitoring-value" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>단위</label>
+                                    <input type="text" id="monitoring-unit" value="mg/L">
+                                </div>
+                                <div class="form-group">
+                                    <label>기준값 *</label>
+                                    <input type="number" step="0.1" id="monitoring-standard" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>상태 *</label>
+                                    <select id="monitoring-status" required>
+                                        <option value="정상">정상</option>
+                                        <option value="주의">주의</option>
+                                        <option value="위험">위험</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn-primary">등록</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="pollution-table">
+                            <thead>
+                                <tr>
+                                    <th>기록 ID</th>
+                                    <th>일자</th>
+                                    <th>측정 항목</th>
+                                    <th>측정값</th>
+                                    <th>기준값</th>
+                                    <th>상태</th>
+                                    <th>작업</th>
+                                </tr>
+                            </thead>
+                            <tbody id="monitoring-tbody"></tbody>
+                        </table>
+                    </div>
+
+                    <div id="monitoring-graph-container" style="display: none;">
+                        <div class="graph-container">
+                            <div class="graph-header">
+                                <h3 id="graph-title"></h3>
+                                <button class="btn-close" onclick="closeMonitoringGraph()">×</button>
+                            </div>
+                            <canvas id="monitoring-graph"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 개체 관리 -->
+            <div id="herd" class="page">
+                <div class="page-header">
+                    <h1 class="page-title">개체 관리</h1>
+                    <button class="btn-primary" onclick="toggleHerdForm()">+ 새 개체 추가</button>
+                </div>
+
+                <div id="herd-form" class="add-form-card" style="display: none;">
+                    <h2>새 개체 등록</h2>
+                    <form onsubmit="addHerdRecord(event)">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>개체 ID *</label>
+                                <input type="text" id="herd-id" required>
+                            </div>
+                            <div class="form-group">
+                                <label>분류 *</label>
+                                <select id="herd-category" required>
+                                    <option value="모돈">모돈</option>
+                                    <option value="종돈">종돈</option>
+                                    <option value="성장돼지">성장돼지</option>
+                                    <option value="새끼돼지">새끼돼지</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>나이 (주) *</label>
+                                <input type="number" id="herd-age" required>
+                            </div>
+                            <div class="form-group">
+                                <label>체중 (kg) *</label>
+                                <input type="number" step="0.1" id="herd-weight" required>
+                            </div>
+                            <div class="form-group">
+                                <label>상태 *</label>
+                                <select id="herd-status" required>
+                                    <option value="건강">건강</option>
+                                    <option value="주의">주의</option>
+                                    <option value="치료중">치료중</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary">등록</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="filter-tabs">
+                    <button class="filter-tab active" onclick="filterHerd('전체', event)">전체</button>
+                    <button class="filter-tab" onclick="filterHerd('모돈', event)">모돈</button>
+                    <button class="filter-tab" onclick="filterHerd('종돈', event)">종돈</button>
+                </div>
+
+                <div class="table-container">
+                    <table class="herd-table">
+                        <thead>
+                            <tr>
+                                <th>개체 ID</th>
+                                <th>분류</th>
+                                <th>나이 (주)</th>
+                                <th>체중 (kg)</th>
+                                <th>상태</th>
+                                <th>작업</th>
+                            </tr>
+                        </thead>
+                        <tbody id="herd-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 번식 기록 -->
+            <div id="breeding" class="page">
+                <div class="page-header">
+                    <h1 class="page-title">번식 기록</h1>
+                    <button class="btn-primary" onclick="toggleBreedingForm()">+ 새 번식 기록</button>
+                </div>
+
+                <div id="breeding-form" class="add-form-card" style="display: none;">
+                    <h2>새 번식 기록 등록</h2>
+                    <form onsubmit="addBreedingRecord(event)">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>모돈 ID *</label>
+                                <input type="text" id="breeding-sow-id" required>
+                            </div>
+                            <div class="form-group">
+                                <label>종돈 ID *</label>
+                                <input type="text" id="breeding-boar-id" required>
+                            </div>
+                            <div class="form-group">
+                                <label>교배일 *</label>
+                                <input type="date" id="breeding-date" required>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary">등록</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="table-container">
+                    <table class="breeding-table">
+                        <thead>
+                            <tr>
+                                <th>기록 ID</th>
+                                <th>모돈 ID</th>
+                                <th>종돈 ID</th>
+                                <th>교배일</th>
+                                <th>예상 분만일</th>
+                                <th>상태</th>
+                            </tr>
+                        </thead>
+                        <tbody id="breeding-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 건강 관리 -->
+            <div id="health" class="page">
+                <div class="page-header">
+                    <h1 class="page-title">건강 관리</h1>
+                    <button class="btn-primary" onclick="toggleHealthForm()">+ 새 건강 기록</button>
+                </div>
+
+                <div id="health-form" class="add-form-card" style="display: none;">
+                    <h2>새 건강 기록 등록</h2>
+                    <form onsubmit="addHealthRecord(event)">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>개체 ID *</label>
+                                <input type="text" id="health-pig-id" required>
+                            </div>
+                            <div class="form-group">
+                                <label>일자 *</label>
+                                <input type="date" id="health-date" required>
+                            </div>
+                            <div class="form-group">
+                                <label>유형 *</label>
+                                <select id="health-type" required>
+                                    <option value="정기검진">정기검진</option>
+                                    <option value="예방접종">예방접종</option>
+                                    <option value="치료">치료</option>
+                                </select>
+                            </div>
+                            <div class="form-group full-width">
+                                <label>내용 *</label>
+                                <input type="text" id="health-description" required>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary">등록</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="table-container">
+                    <table class="health-table">
+                        <thead>
+                            <tr>
+                                <th>기록 ID</th>
+                                <th>개체 ID</th>
+                                <th>일자</th>
+                                <th>유형</th>
+                                <th>내용</th>
+                                <th>상태</th>
+                                <th>작업</th>
+                            </tr>
+                        </thead>
+                        <tbody id="health-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 사료 관리 -->
+            <div id="feed" class="page">
+                <div class="page-header">
+                    <h1 class="page-title">사료 관리</h1>
+                    <button class="btn-primary" onclick="toggleFeedForm()">+ 사료 입고</button>
+                </div>
+
+                <div id="feed-form" class="add-form-card" style="display: none;">
+                    <h2>사료 입고 등록</h2>
+                    <form onsubmit="addFeedRecord(event)">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>입고일 *</label>
+                                <input type="date" id="feed-date" required>
+                            </div>
+                            <div class="form-group">
+                                <label>사료 종류 *</label>
+                                <select id="feed-type" required>
+                                    <option value="새끼사료">새끼사료</option>
+                                    <option value="성장사료">성장사료</option>
+                                    <option value="모돈사료">모돈사료</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>수량 (kg) *</label>
+                                <input type="number" step="0.1" id="feed-quantity" required>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary">등록</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="table-container">
+                    <table class="feed-table">
+                        <thead>
+                            <tr>
+                                <th>기록 ID</th>
+                                <th>입고일</th>
+                                <th>사료 종류</th>
+                                <th>수량 (kg)</th>
+                                <th>작업</th>
+                            </tr>
+                        </thead>
+                        <tbody id="feed-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+// 데이터 저장소 (localStorage 사용)
+const DataStore = {
+    pollutionRecords: JSON.parse(localStorage.getItem('pollutionRecords') || '[]'),
+    monitoringData: JSON.parse(localStorage.getItem('monitoringData') || '[]'),
+    herdData: JSON.parse(localStorage.getItem('herdData') || '[]'),
+    breedingData: JSON.parse(localStorage.getItem('breedingData') || '[]'),
+    healthData: JSON.parse(localStorage.getItem('healthData') || '[]'),
+    feedData: JSON.parse(localStorage.getItem('feedData') || '[]'),
+    feedConsumptionData: JSON.parse(localStorage.getItem('feedConsumptionData') || '[]'),
+    
+    save(key, data) {
+        localStorage.setItem(key, JSON.stringify(data));
+    }
+};
+
+// 초기 데이터 설정
+function initData() {
+    if (DataStore.monitoringData.length === 0) {
+        DataStore.monitoringData = [
+            { id: 'MON001', date: '2024-06-22', parameter: 'BOD', value: 25, unit: 'mg/L', standard: 50, status: '정상', location: '배출구 A' },
+            { id: 'MON002', date: '2024-06-22', parameter: 'COD', value: 45, unit: 'mg/L', standard: 60, status: '정상', location: '배출구 A' },
+            { id: 'MON003', date: '2024-06-22', parameter: 'T-N', value: 12, unit: 'mg/L', standard: 20, status: '정상', location: '배출구 A' },
+            { id: 'MON004', date: '2024-06-21', parameter: 'T-P', value: 2.5, unit: 'mg/L', standard: 4, status: '정상', location: '배출구 A' },
+            { id: 'MON005', date: '2024-06-22', parameter: '바이러스 수치', value: 0.02, unit: 'copy/mL', standard: 0.1, status: '정상', location: '공기 샘플 A' },
+            { id: 'MON006', date: '2024-06-22', parameter: '미세먼지수치', value: 35, unit: 'μg/㎥', standard: 50, status: '정상', location: '대기 측정소 A' }
+        ];
+        DataStore.save('monitoringData', DataStore.monitoringData);
+    }
+    
+    if (DataStore.pollutionRecords.length === 0) {
+        DataStore.pollutionRecords = [
+            { id: 'POL001', date: '2024-06-20', type: '폐기물 처리', category: '분뇨', quantity: 45.5, unit: '톤', treatmentMethod: '퇴비화', location: '처리장 A', status: '완료', complianceLevel: '준수', inspector: '김환경', nextInspection: '2024-07-20', notes: '정상 처리 완료' }
+        ];
+        DataStore.save('pollutionRecords', DataStore.pollutionRecords);
+    }
+    
+    if (DataStore.herdData.length === 0) {
+        DataStore.herdData = [
+            { id: 'P001', category: '모돈', breed: 'Yorkshire', age: 24, weight: 185, pen: 'A-01', status: '건강', notes: '' },
+            { id: 'P002', category: '모돈', breed: 'Landrace', age: 22, weight: 178, pen: 'A-02', status: '건강', notes: '' }
+        ];
+        DataStore.save('herdData', DataStore.herdData);
+    }
+}
+
+// 페이지 네비게이션
+function initNavigation() {
+    const navLinks = document.querySelectorAll('.nav-link');
+    navLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const page = link.getAttribute('data-page');
+            switchPage(page);
+        });
+    });
+    
+    // 초기 페이지 설정
+    const hash = window.location.hash.slice(1) || 'dashboard';
+    switchPage(hash);
+}
+
+function switchPage(pageName) {
+    // 모든 페이지 숨기기
+    document.querySelectorAll('.page').forEach(page => {
+        page.classList.remove('active');
+    });
+    
+    // 모든 네비게이션 링크 비활성화
+    document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.remove('active');
+    });
+    
+    // 선택한 페이지 표시
+    const page = document.getElementById(pageName);
+    if (page) {
+        page.classList.add('active');
+    }
+    
+    // 선택한 네비게이션 링크 활성화
+    const link = document.querySelector(`[data-page="${pageName}"]`);
+    if (link) {
+        link.classList.add('active');
+    }
+    
+    // URL 해시 업데이트
+    window.location.hash = pageName;
+    
+    // 페이지별 초기화
+    if (pageName === 'dashboard') {
+        initDashboard();
+    } else if (pageName === 'pollution') {
+        renderPollutionRecords();
+        renderMonitoringData();
+    } else if (pageName === 'herd') {
+        renderHerdData();
+    } else if (pageName === 'breeding') {
+        renderBreedingData();
+    } else if (pageName === 'health') {
+        renderHealthData();
+    } else if (pageName === 'feed') {
+        renderFeedData();
+        updateFeedStats();
+    }
+}
+
+// 대시보드 초기화
+function initDashboard() {
+    createWeightChart();
+    createBreedingChart();
+    createDistributionChart();
+    createFeedChart();
+}
+
+function createWeightChart() {
+    const ctx = document.getElementById('weightChart');
+    if (!ctx) return;
+    
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['1월', '2월', '3월', '4월', '5월', '6월'],
+            datasets: [{
+                label: '평균 체중 (kg)',
+                data: [82, 85, 84, 87, 86, 88],
+                borderColor: '#667eea',
+                backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: true
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: false,
+                    min: 80
+                }
+            }
+        }
+    });
+}
+
+function createBreedingChart() {
+    const ctx = document.getElementById('breedingChart');
+    if (!ctx) return;
+    
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['1월', '2월', '3월', '4월', '5월', '6월'],
+            datasets: [
+                {
+                    label: '분만',
+                    data: [12, 15, 14, 16, 13, 17],
+                    backgroundColor: '#8884d8'
+                },
+                {
+                    label: '이유',
+                    data: [148, 165, 152, 178, 145, 192],
+                    backgroundColor: '#82ca9d'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: true
+                }
+            }
+        }
+    });
+}
+
+function createDistributionChart() {
+    const ctx = document.getElementById('distributionChart');
+    if (!ctx) return;
+    
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['새끼돼지', '성장돼지', '모돈', '종돈'],
+            datasets: [{
+                data: [856, 290, 89, 12],
+                backgroundColor: ['#8884d8', '#82ca9d', '#ffc658', '#ff7300']
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+}
+
+function createFeedChart() {
+    const ctx = document.getElementById('feedChart');
+    if (!ctx) return;
+    
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['월', '화', '수', '목', '금', '토', '일'],
+            datasets: [{
+                label: '사료 소비량 (kg)',
+                data: [1800, 1950, 2100, 2050, 2200, 1900, 1850],
+                backgroundColor: '#30cfd0'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: true
+                }
+            }
+        }
+    });
+}
+
+// 오염환경관리
+let currentPollutionTab = 'records';
+
+function switchPollutionTab(tab, evt) {
+    currentPollutionTab = tab;
+    const tabs = document.querySelectorAll('#pollution .tab');
+    tabs.forEach(t => t.classList.remove('active'));
+    if (evt && evt.target) {
+        evt.target.classList.add('active');
+    } else {
+        tabs.forEach(t => {
+            if ((t.textContent.includes('폐기물') && tab === 'records') || 
+                (t.textContent.includes('모니터링') && tab === 'monitoring')) {
+                t.classList.add('active');
+            }
+        });
+    }
+    
+    if (tab === 'records') {
+        document.getElementById('pollution-records-tab').style.display = 'block';
+        document.getElementById('pollution-monitoring-tab').style.display = 'none';
+    } else {
+        document.getElementById('pollution-records-tab').style.display = 'none';
+        document.getElementById('pollution-monitoring-tab').style.display = 'block';
+    }
+}
+
+function togglePollutionForm() {
+    const form = document.getElementById('pollution-form');
+    form.style.display = form.style.display === 'none' ? 'block' : 'none';
+}
+
+function toggleMonitoringForm() {
+    const form = document.getElementById('monitoring-form');
+    form.style.display = form.style.display === 'none' ? 'block' : 'none';
+}
+
+function addPollutionRecord(e) {
+    e.preventDefault();
+    const id = 'POL' + String(DataStore.pollutionRecords.length + 1).padStart(3, '0');
+    const record = {
+        id: id,
+        date: document.getElementById('pollution-date').value,
+        type: document.getElementById('pollution-type').value,
+        category: document.getElementById('pollution-category').value,
+        quantity: parseFloat(document.getElementById('pollution-quantity').value) || 0,
+        unit: document.getElementById('pollution-unit') ? document.getElementById('pollution-unit').value : '톤',
+        treatmentMethod: document.getElementById('pollution-method') ? document.getElementById('pollution-method').value : '',
+        location: document.getElementById('pollution-location') ? document.getElementById('pollution-location').value : '',
+        status: document.getElementById('pollution-status').value,
+        complianceLevel: document.getElementById('pollution-compliance') ? document.getElementById('pollution-compliance').value : '준수',
+        inspector: document.getElementById('pollution-inspector') ? document.getElementById('pollution-inspector').value : '',
+        nextInspection: document.getElementById('pollution-next-inspection') ? document.getElementById('pollution-next-inspection').value : '',
+        notes: document.getElementById('pollution-notes').value
+    };
+    DataStore.pollutionRecords.push(record);
+    DataStore.save('pollutionRecords', DataStore.pollutionRecords);
+    document.getElementById('pollution-form').style.display = 'none';
+    renderPollutionRecords();
+    e.target.reset();
+}
+
+function renderPollutionRecords() {
+    const tbody = document.getElementById('pollution-records-tbody');
+    if (!tbody) return;
+    
+    tbody.innerHTML = DataStore.pollutionRecords.map(record => `
+        <tr>
+            <td>${record.id}</td>
+            <td>${record.date}</td>
+            <td>${record.type}</td>
+            <td>${record.category}</td>
+            <td>${record.quantity ? record.quantity + ' ' + (record.unit || '톤') : '-'}</td>
+            <td><span class="status-badge" style="background-color: ${getStatusColor(record.status)}">${record.status}</span></td>
+            <td>${record.notes || '-'}</td>
+            <td><button class="btn-danger" onclick="deletePollutionRecord('${record.id}')">삭제</button></td>
+        </tr>
+    `).join('');
+}
+
+function deletePollutionRecord(id) {
+    if (confirm('정말 삭제하시겠습니까?')) {
+        DataStore.pollutionRecords = DataStore.pollutionRecords.filter(r => r.id !== id);
+        DataStore.save('pollutionRecords', DataStore.pollutionRecords);
+        renderPollutionRecords();
+    }
+}
+
+function updateMonitoringUnit() {
+    const parameter = document.getElementById('monitoring-parameter').value;
+    const unitInput = document.getElementById('monitoring-unit');
+    if (parameter === '바이러스 수치') {
+        unitInput.value = 'copy/mL';
+    } else if (parameter === '미세먼지수치') {
+        unitInput.value = 'μg/㎥';
+    } else {
+        unitInput.value = 'mg/L';
+    }
+}
+
+function addMonitoringRecord(e) {
+    e.preventDefault();
+    const id = 'MON' + String(DataStore.monitoringData.length + 1).padStart(3, '0');
+    const record = {
+        id: id,
+        date: document.getElementById('monitoring-date').value,
+        parameter: document.getElementById('monitoring-parameter').value,
+        value: parseFloat(document.getElementById('monitoring-value').value),
+        unit: document.getElementById('monitoring-unit').value,
+        standard: parseFloat(document.getElementById('monitoring-standard').value),
+        status: document.getElementById('monitoring-status').value,
+        location: document.getElementById('monitoring-location') ? document.getElementById('monitoring-location').value : ''
+    };
+    DataStore.monitoringData.push(record);
+    DataStore.save('monitoringData', DataStore.monitoringData);
+    document.getElementById('monitoring-form').style.display = 'none';
+    renderMonitoringData();
+    e.target.reset();
+}
+
+function renderMonitoringData() {
+    const tbody = document.getElementById('monitoring-tbody');
+    if (!tbody) return;
+    
+    tbody.innerHTML = DataStore.monitoringData.map(record => `
+        <tr>
+            <td>${record.id}</td>
+            <td>${record.date}</td>
+            <td>${record.parameter}</td>
+            <td>${record.value} ${record.unit}</td>
+            <td>${record.standard} ${record.unit}</td>
+            <td>
+                <div class="status-cell">
+                    <span class="status-badge" style="background-color: ${getStatusColor(record.status)}">${record.status}</span>
+                    <button class="btn-graph" onclick="showMonitoringGraph('${record.parameter}')">그래프보기</button>
+                </div>
+            </td>
+            <td>${record.location || '-'}</td>
+            <td><button class="btn-danger" onclick="deleteMonitoringRecord('${record.id}')">삭제</button></td>
+        </tr>
+    `).join('');
+}
+
+function deleteMonitoringRecord(id) {
+    if (confirm('정말 삭제하시겠습니까?')) {
+        DataStore.monitoringData = DataStore.monitoringData.filter(r => r.id !== id);
+        DataStore.save('monitoringData', DataStore.monitoringData);
+        renderMonitoringData();
+    }
+}
+
+let monitoringChart = null;
+
+function showMonitoringGraph(parameter) {
+    const container = document.getElementById('monitoring-graph-container');
+    const title = document.getElementById('graph-title');
+    const canvas = document.getElementById('monitoring-graph');
+    
+    if (!container || container.style.display === 'block') {
+        if (container) container.style.display = 'none';
+        if (monitoringChart) {
+            monitoringChart.destroy();
+            monitoringChart = null;
+        }
+        return;
+    }
+    
+    const filteredData = DataStore.monitoringData.filter(r => r.parameter === parameter);
+    if (filteredData.length === 0) return;
+    
+    const paramInfo = filteredData[0];
+    const baseValue = paramInfo.value;
+    const standardValue = paramInfo.standard;
+    const minValue = Math.max(0, baseValue * 0.5);
+    const maxValue = baseValue * 1.5;
+    
+    // 랜덤 데이터 30일치 생성
+    const graphData = [];
+    const labels = [];
+    const today = new Date();
+    
+    for (let i = 29; i >= 0; i--) {
+        const date = new Date(today);
+        date.setDate(date.getDate() - i);
+        labels.push(formatDate(date));
+        const randomValue = minValue + Math.random() * (maxValue - minValue);
+        graphData.push(Math.round(randomValue * 100) / 100);
+    }
+    
+    title.textContent = parameter + ' 그래프';
+    container.style.display = 'block';
+    
+    // 기존 차트가 있으면 제거
+    if (monitoringChart) {
+        monitoringChart.destroy();
+        monitoringChart = null;
+    }
+    
+    // 차트 생성
+    monitoringChart = new Chart(canvas, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: '측정값',
+                    data: graphData,
+                    borderColor: '#667eea',
+                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                    tension: 0.4
+                },
+                {
+                    label: '기준값',
+                    data: Array(30).fill(standardValue),
+                    borderColor: '#f44336',
+                    borderDash: [5, 5],
+                    pointRadius: 0
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            aspectRatio: 2,
+            plugins: {
+                legend: {
+                    display: true
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: false
+                }
+            },
+            animation: {
+                duration: 0
+            }
+        }
+    });
+}
+
+function closeMonitoringGraph() {
+    const container = document.getElementById('monitoring-graph-container');
+    if (container) container.style.display = 'none';
+    if (monitoringChart) {
+        monitoringChart.destroy();
+        monitoringChart = null;
+    }
+}
+
+function formatDate(date) {
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return month + '/' + day;
+}
+
+// 개체 관리
+let currentHerdFilter = '전체';
+
+function toggleHerdForm() {
+    const form = document.getElementById('herd-form');
+    form.style.display = form.style.display === 'none' ? 'block' : 'none';
+}
+
+function filterHerd(category, evt) {
+    currentHerdFilter = category;
+    const tabs = document.querySelectorAll('.filter-tab');
+    tabs.forEach(tab => tab.classList.remove('active'));
+    if (evt && evt.target) {
+        evt.target.classList.add('active');
+    } else {
+        tabs.forEach(tab => {
+            if (tab.textContent.trim() === category) {
+                tab.classList.add('active');
+            }
+        });
+    }
+    renderHerdData();
+}
+
+function addHerdRecord(e) {
+    e.preventDefault();
+    const id = document.getElementById('herd-id').value;
+    if (DataStore.herdData.find(h => h.id === id)) {
+        alert('이미 존재하는 ID입니다.');
+        return;
+    }
+    const record = {
+        id: id,
+        category: document.getElementById('herd-category').value,
+        breed: document.getElementById('herd-breed') ? document.getElementById('herd-breed').value : '',
+        age: parseInt(document.getElementById('herd-age').value),
+        weight: parseFloat(document.getElementById('herd-weight').value),
+        pen: document.getElementById('herd-pen') ? document.getElementById('herd-pen').value : '',
+        status: document.getElementById('herd-status').value,
+        notes: document.getElementById('herd-notes') ? document.getElementById('herd-notes').value : ''
+    };
+    DataStore.herdData.push(record);
+    DataStore.save('herdData', DataStore.herdData);
+    document.getElementById('herd-form').style.display = 'none';
+    renderHerdData();
+    e.target.reset();
+}
+
+function renderHerdData() {
+    const tbody = document.getElementById('herd-tbody');
+    if (!tbody) return;
+    
+    const filtered = currentHerdFilter === '전체' 
+        ? DataStore.herdData 
+        : DataStore.herdData.filter(h => h.category === currentHerdFilter);
+    
+    tbody.innerHTML = filtered.map(record => `
+        <tr>
+            <td>${record.id}</td>
+            <td>${record.category}</td>
+            <td>${record.breed || '-'}</td>
+            <td>${record.age}</td>
+            <td>${record.weight}</td>
+            <td>${record.pen || '-'}</td>
+            <td><span class="status-badge" style="background-color: ${getStatusColor(record.status)}">${record.status}</span></td>
+            <td>${record.notes || '-'}</td>
+            <td><button class="btn-danger" onclick="deleteHerdRecord('${record.id}')">삭제</button></td>
+        </tr>
+    `).join('');
+}
+
+function deleteHerdRecord(id) {
+    if (confirm('정말 삭제하시겠습니까?')) {
+        DataStore.herdData = DataStore.herdData.filter(h => h.id !== id);
+        DataStore.save('herdData', DataStore.herdData);
+        renderHerdData();
+    }
+}
+
+// 번식 기록
+function toggleBreedingForm() {
+    const form = document.getElementById('breeding-form');
+    form.style.display = form.style.display === 'none' ? 'block' : 'none';
+}
+
+function addBreedingRecord(e) {
+    e.preventDefault();
+    const id = 'B' + String(DataStore.breedingData.length + 1).padStart(3, '0');
+    const breedingDate = new Date(document.getElementById('breeding-date').value);
+    const expectedFarrowing = new Date(breedingDate);
+    expectedFarrowing.setDate(expectedFarrowing.getDate() + 114);
+    
+    const record = {
+        id: id,
+        sowId: document.getElementById('breeding-sow-id').value,
+        boarId: document.getElementById('breeding-boar-id').value,
+        breedingDate: document.getElementById('breeding-date').value,
+        expectedFarrowingDate: expectedFarrowing.toISOString().split('T')[0],
+        farrowingDate: null,
+        pigletsBorn: 0,
+        pigletsAlive: 0,
+        weaningDate: null,
+        pigletsWeaned: 0,
+        status: '임신중',
+        notes: document.getElementById('breeding-notes') ? document.getElementById('breeding-notes').value : ''
+    };
+    DataStore.breedingData.push(record);
+    DataStore.save('breedingData', DataStore.breedingData);
+    document.getElementById('breeding-form').style.display = 'none';
+    renderBreedingData();
+    e.target.reset();
+}
+
+function renderBreedingData() {
+    const tbody = document.getElementById('breeding-tbody');
+    if (!tbody) return;
+    
+    tbody.innerHTML = DataStore.breedingData.map(record => `
+        <tr>
+            <td>${record.id}</td>
+            <td>${record.sowId}</td>
+            <td>${record.boarId}</td>
+            <td>${record.breedingDate}</td>
+            <td>${record.expectedFarrowingDate}</td>
+            <td><span class="status-badge" style="background-color: ${getStatusColor(record.status)}">${record.status}</span></td>
+        </tr>
+    `).join('');
+}
+
+// 건강 관리
+function toggleHealthForm() {
+    const form = document.getElementById('health-form');
+    form.style.display = form.style.display === 'none' ? 'block' : 'none';
+}
+
+function addHealthRecord(e) {
+    e.preventDefault();
+    const id = 'H' + String(DataStore.healthData.length + 1).padStart(3, '0');
+    const record = {
+        id: id,
+        pigId: document.getElementById('health-pig-id').value,
+        date: document.getElementById('health-date').value,
+        type: document.getElementById('health-type').value,
+        description: document.getElementById('health-description').value,
+        medication: document.getElementById('health-medication') ? document.getElementById('health-medication').value : '',
+        dosage: document.getElementById('health-dosage') ? document.getElementById('health-dosage').value : '',
+        veterinarian: document.getElementById('health-veterinarian') ? document.getElementById('health-veterinarian').value : '',
+        nextCheckup: document.getElementById('health-next-checkup') ? document.getElementById('health-next-checkup').value : '',
+        status: document.getElementById('health-status') ? document.getElementById('health-status').value : '완료',
+        notes: document.getElementById('health-notes') ? document.getElementById('health-notes').value : ''
+    };
+    DataStore.healthData.push(record);
+    DataStore.save('healthData', DataStore.healthData);
+    document.getElementById('health-form').style.display = 'none';
+    renderHealthData();
+    e.target.reset();
+}
+
+function renderHealthData() {
+    const tbody = document.getElementById('health-tbody');
+    if (!tbody) return;
+    
+    tbody.innerHTML = DataStore.healthData.map(record => `
+        <tr>
+            <td>${record.id}</td>
+            <td>${record.pigId}</td>
+            <td>${record.date}</td>
+            <td><span class="type-badge" style="background-color: ${getTypeColor(record.type)}">${record.type}</span></td>
+            <td>${record.description}</td>
+            <td><span class="status-badge" style="background-color: ${getStatusColor(record.status)}">${record.status}</span></td>
+            <td><button class="btn-danger" onclick="deleteHealthRecord('${record.id}')">삭제</button></td>
+        </tr>
+    `).join('');
+}
+
+function deleteHealthRecord(id) {
+    if (confirm('정말 삭제하시겠습니까?')) {
+        DataStore.healthData = DataStore.healthData.filter(h => h.id !== id);
+        DataStore.save('healthData', DataStore.healthData);
+        renderHealthData();
+    }
+}
+
+// 사료 관리
+let currentFeedTab = 'stock';
+
+function switchFeedTab(tab, evt) {
+    currentFeedTab = tab;
+    const tabs = document.querySelectorAll('#feed .tab');
+    tabs.forEach(t => t.classList.remove('active'));
+    if (evt && evt.target) {
+        evt.target.classList.add('active');
+    } else {
+        tabs.forEach(t => {
+            if ((t.textContent.includes('입고') && tab === 'stock') || 
+                (t.textContent.includes('소비') && tab === 'consumption')) {
+                t.classList.add('active');
+            }
+        });
+    }
+}
+
+function toggleFeedForm() {
+    const form = document.getElementById('feed-form');
+    form.style.display = form.style.display === 'none' ? 'block' : 'none';
+}
+
+function addFeedRecord(e) {
+    e.preventDefault();
+    const id = 'F' + String(DataStore.feedData.length + 1).padStart(3, '0');
+    const record = {
+        id: id,
+        date: document.getElementById('feed-date').value,
+        feedType: document.getElementById('feed-type').value,
+        quantity: parseFloat(document.getElementById('feed-quantity').value),
+        unit: document.getElementById('feed-unit') ? document.getElementById('feed-unit').value : 'kg',
+        supplier: document.getElementById('feed-supplier') ? document.getElementById('feed-supplier').value : '',
+        batchNumber: document.getElementById('feed-batch') ? document.getElementById('feed-batch').value : '',
+        cost: document.getElementById('feed-cost') ? parseFloat(document.getElementById('feed-cost').value) || 0 : 0,
+        storageLocation: document.getElementById('feed-location') ? document.getElementById('feed-location').value : '',
+        notes: document.getElementById('feed-notes') ? document.getElementById('feed-notes').value : ''
+    };
+    DataStore.feedData.push(record);
+    DataStore.save('feedData', DataStore.feedData);
+    document.getElementById('feed-form').style.display = 'none';
+    renderFeedData();
+    updateFeedStats();
+    e.target.reset();
+}
+
+function renderFeedData() {
+    const tbody = document.getElementById('feed-tbody');
+    if (!tbody) return;
+    
+    tbody.innerHTML = DataStore.feedData.map(record => `
+        <tr>
+            <td>${record.id}</td>
+            <td>${record.date}</td>
+            <td>${record.feedType}</td>
+            <td>${record.quantity.toLocaleString()} ${record.unit || 'kg'}</td>
+            <td><button class="btn-danger" onclick="deleteFeedRecord('${record.id}')">삭제</button></td>
+        </tr>
+    `).join('');
+}
+
+function deleteFeedRecord(id) {
+    if (confirm('정말 삭제하시겠습니까?')) {
+        DataStore.feedData = DataStore.feedData.filter(f => f.id !== id);
+        DataStore.save('feedData', DataStore.feedData);
+        renderFeedData();
+        updateFeedStats();
+    }
+}
+
+function updateFeedStats() {
+    const totalInventory = DataStore.feedData.reduce((sum, r) => sum + (r.quantity || 0), 0);
+    const totalCost = DataStore.feedData.reduce((sum, r) => sum + (r.cost || 0), 0);
+    const totalConsumption = DataStore.feedConsumptionData.reduce((sum, r) => sum + (r.quantity || 0), 0);
+    const currentInventory = totalInventory - totalConsumption;
+    
+    const currentEl = document.getElementById('current-inventory');
+    const totalInvEl = document.getElementById('total-inventory');
+    const totalConsEl = document.getElementById('total-consumption');
+    const totalCostEl = document.getElementById('total-cost');
+    
+    if (currentEl) currentEl.textContent = currentInventory.toLocaleString() + ' kg';
+    if (totalInvEl) totalInvEl.textContent = totalInventory.toLocaleString() + ' kg';
+    if (totalConsEl) totalConsEl.textContent = totalConsumption.toLocaleString() + ' kg';
+    if (totalCostEl) totalCostEl.textContent = totalCost.toLocaleString() + ' 원';
+}
+
+// 유틸리티 함수
+function getStatusColor(status) {
+    switch (status) {
+        case '완료': case '건강': case '정상': return '#4caf50';
+        case '진행중': case '주의': case '치료중': return '#ff9800';
+        case '지연': case '위험': case '위반': return '#f44336';
+        default: return '#9e9e9e';
+    }
+}
+
+function getComplianceColor(level) {
+    switch (level) {
+        case '준수': return '#4caf50';
+        case '주의': return '#ff9800';
+        case '위반': return '#f44336';
+        default: return '#9e9e9e';
+    }
+}
+
+function getTypeColor(type) {
+    switch (type) {
+        case '예방접종': return '#4caf50';
+        case '치료': return '#f44336';
+        case '정기검진': return '#2196f3';
+        default: return '#9e9e9e';
+    }
+}
+
+// 초기화
+document.addEventListener('DOMContentLoaded', () => {
+    initData();
+    initNavigation();
+    
+    // 오늘 날짜 기본값 설정
+    const today = new Date().toISOString().split('T')[0];
+    document.querySelectorAll('input[type="date"]').forEach(input => {
+        if (!input.value) input.value = today;
+    });
+});
+
+// 전역 함수로 export (HTML에서 사용)
+window.switchPollutionTab = switchPollutionTab;
+window.togglePollutionForm = togglePollutionForm;
+window.toggleMonitoringForm = toggleMonitoringForm;
+window.updateMonitoringUnit = updateMonitoringUnit;
+window.showMonitoringGraph = showMonitoringGraph;
+window.closeMonitoringGraph = closeMonitoringGraph;
+window.deletePollutionRecord = deletePollutionRecord;
+window.deleteMonitoringRecord = deleteMonitoringRecord;
+window.toggleHerdForm = toggleHerdForm;
+window.filterHerd = filterHerd;
+window.deleteHerdRecord = deleteHerdRecord;
+window.toggleBreedingForm = toggleBreedingForm;
+window.toggleHealthForm = toggleHealthForm;
+window.deleteHealthRecord = deleteHealthRecord;
+window.switchFeedTab = switchFeedTab;
+window.toggleFeedForm = toggleFeedForm;
+window.deleteFeedRecord = deleteFeedRecord;
+    </script>
+</body>
+</html>
+
